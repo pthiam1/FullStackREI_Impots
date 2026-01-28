@@ -17,8 +17,8 @@ class ImpotsLocauxFixtures extends Fixture
     public function load(ObjectManager $manager): void
     {
         $files = [
-            ['path' => '/data/rei-2017-fichier-notice-trace/REI_COMPLET_2017.xlsx', 'annee' => 2017],
-            ['path' => '/data/rei-2022-fichier-notice-trace/REI_2022.xlsx', 'annee' => 2022],
+            ['path' => '/data/rei/rei-2017-fichier-notice-trace/REI_COMPLET_2017.xlsx', 'annee' => 2017],
+            ['path' => '/data/rei/rei-2022-fichier-notice-trace/REI_2022.xlsx', 'annee' => 2022],
         ];
 
         foreach ($files as $file) {

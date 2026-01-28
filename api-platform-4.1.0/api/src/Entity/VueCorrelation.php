@@ -18,7 +18,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
     paginationEnabled: false
 )]
 #[ApiFilter(RangeFilter::class, properties: ['tauxNet', 'produitNet'])]
-#[ApiFilter(SearchFilter::class, properties: ['typeImpot' => 'exact', 'codeDepartement' => 'exact'])]
+#[ApiFilter(SearchFilter::class, properties: ['typeImpot' => 'exact', 'codeDepartement' => 'exact', 'codeCommune' => 'exact', 'collectivite' => 'exact', 'annee' => 'exact'])]
 class VueCorrelation
 {
     #[ORM\Id]
@@ -28,11 +28,20 @@ class VueCorrelation
     #[ORM\Column(type: "string", length: 10)]
     private string $codeDepartement;
 
+    #[ORM\Column(type: "string", length: 20)]
+    private string $codeCommune;
+
     #[ORM\Column(type: "string", length: 100)]
     private string $libelleCommune;
 
     #[ORM\Column(type: "string", length: 10)]
     private string $typeImpot;
+
+    #[ORM\Column(type: "string", length: 20)]
+    private string $collectivite;
+
+    #[ORM\Column(type: "integer")]
+    private int $annee;
 
     #[ORM\Column(type: "float", nullable: true)]
     private ?float $tauxNet = null;
@@ -42,8 +51,11 @@ class VueCorrelation
 
     public function getId(): ?int { return $this->id; }
     public function getCodeDepartement(): string { return $this->codeDepartement; }
+    public function getCodeCommune(): string { return $this->codeCommune; }
     public function getLibelleCommune(): string { return $this->libelleCommune; }
     public function getTypeImpot(): string { return $this->typeImpot; }
+    public function getCollectivite(): string { return $this->collectivite; }
+    public function getAnnee(): int { return $this->annee; }
     public function getTauxNet(): ?float { return $this->tauxNet; }
     public function getProduitNet(): ?int { return $this->produitNet; }
 }

@@ -26,7 +26,9 @@ SELECT
     code_departement,
     code_commune,
     libelle_commune,
+    annee,
     type_impot,
+    collectivite,
     taux_net,
     produit_net
 FROM impots_locaux
@@ -40,8 +42,9 @@ SELECT
     row_number() OVER () AS id,
     code_region,
     libelle_region,
+    annee,
     type_impot,
     SUM(produit_net) AS total_produit
 FROM impots_locaux
 WHERE collectivite = 'COMMUNE'
-GROUP BY code_region, libelle_region, type_impot;
+GROUP BY code_region, libelle_region, annee, type_impot;

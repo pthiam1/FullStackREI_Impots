@@ -161,13 +161,13 @@ class ExcelImporter
 
             // Données communes
             $commonData = [
-                'code_departement' => $this->getValueAtIndex($data, $mapColonnes['code_departement'] ?? null),
-                'code_commune'     => $this->getValueAtIndex($data, $mapColonnes['code_commune'] ?? null),
-                'libelle_commune'  => $this->getValueAtIndex($data, $mapColonnes['libelle_commune'] ?? null),
-                'code_siren_epci'  => $this->getValueAtIndex($data, $mapColonnes['code_siren_epci'] ?? null),
-                'libelle_epci'     => $this->getValueAtIndex($data, $mapColonnes['libelle_epci'] ?? null),
-                'code_region'      => $this->getValueAtIndex($data, $mapColonnes['code_region'] ?? null),
-                'libelle_region'   => $this->getValueAtIndex($data, $mapColonnes['libelle_region'] ?? null),
+                'code_departement' => $this->normalizeText($this->getValueAtIndex($data, $mapColonnes['code_departement'] ?? null)),
+                'code_commune'     => $this->normalizeText($this->getValueAtIndex($data, $mapColonnes['code_commune'] ?? null)),
+                'libelle_commune'  => $this->normalizeText($this->getValueAtIndex($data, $mapColonnes['libelle_commune'] ?? null)),
+                'code_siren_epci'  => $this->normalizeText($this->getValueAtIndex($data, $mapColonnes['code_siren_epci'] ?? null)),
+                'libelle_epci'     => $this->normalizeText($this->getValueAtIndex($data, $mapColonnes['libelle_epci'] ?? null)),
+                'code_region'      => $this->normalizeText($this->getValueAtIndex($data, $mapColonnes['code_region'] ?? null)),
+                'libelle_region'   => $this->normalizeText($this->getValueAtIndex($data, $mapColonnes['libelle_region'] ?? null)),
             ];
 
             foreach ($typesImpots as $type) {
@@ -268,6 +268,20 @@ class ExcelImporter
             $value = str_replace(',', '.', $value);
         }
         return is_numeric($value) ? (string) $value : null;
+    }
+
+    private function normalizeText(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $value = (string) $value;
+        $value = str_replace(self::NBSP, ' ', $value);
+        $value = preg_replace_callback('/_x([0-9A-Fa-f]{4})_/', function ($m) {
+            return mb_convert_encoding(pack('H*', $m[1]), 'UTF-8', 'UCS-2BE');
+        }, $value);
+        $value = trim($value);
+        return $value === '' ? null : $value;
     }
 
     private function normalizeHeader(string $value): string
