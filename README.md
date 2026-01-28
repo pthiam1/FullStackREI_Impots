@@ -1,104 +1,175 @@
 # TP WEB : FullStack Lab - REI (Données fiscales)
 
-Projet full‑stack basé sur **API Platform** (backend) et **Next.js** (frontend) pour exploiter les données REI (2017/2022) et construire des graphiques.
+Ce dépôt contient l’API (API Platform) + la PWA, et les fichiers REI.
+Objectif : importer les données REI puis exposer des vues agrégées pour les graphiques.
 
-## Objectifs
-
-- Importer les données REI (Excel) via des fixtures côté API.
-- Exposer des endpoints **en lecture seule**.
-- Préparer les agrégations côté serveur pour les visualisations.
-
-## Stack
-
-- API Platform 4.x (Symfony + Doctrine + PostgreSQL)
-- Next.js (PWA)
-- Docker Compose (dev)
-
-## Structure du dépôt
-
-- `api-platform-4.1.0/` : projet API Platform + PWA
-- `data/` : fichiers REI (Excel 2017/2022)
-
-## Pré‑requis
+## Prérequis
 
 - Docker + Docker Compose
+- Ports libres : 80/443 (API), 3000 (PWA), 5432 (Postgres)
 
-## Lancement (dev)
+## Structure attendue
 
-Depuis la racine :
+```
+./api-platform-4.1.0
+./data/rei-2017-fichier-notice-trace/REI_COMPLET_2017.xlsx
+./data/rei-2022-fichier-notice-trace/REI_2022.xlsx
+./data/vues.sql
+```
+
+## Démarrage rapide (API)
+
+1. Aller dans le dossier API Platform :
 
 ```
 cd api-platform-4.1.0
-docker compose up --wait
 ```
 
-## Importation des données REI (fixtures)
-
-Les fichiers Excel REI sont importés via les fixtures Doctrine.
-
-Commande (conteneur PHP) :
+2. Démarrer la base :
 
 ```
-docker compose run --rm php php -d memory_limit=1G bin/console doctrine:fixtures:load --no-interaction
+docker compose up -d database
 ```
 
-Les données sont disponibles dans la table `impots_locaux`.
+3. Appliquer les migrations :
 
-## Vérifier le nombre de lignes importées
+```
+docker compose run --rm --entrypoint php php bin/console doctrine:migrations:migrate -n
+```
 
-Commande :
-docker compose run --rm php bin/console doctrine:query:sql "SELECT COUNT(*) AS total FROM impots_locaux"
+4. Importer les données REI (fixtures) :
 
-## Vérifier les types d’impôts présents
+```
+docker compose run --rm --entrypoint php php -d memory_limit=2G bin/console doctrine:fixtures:load --no-interaction --append
+```
 
-Commande :
-docker compose run --rm php bin/console doctrine:query:sql "SELECT type_impot, COUNT(*) AS total FROM impots_locaux GROUP BY type_impot ORDER BY type_impot"
+5. Créer les vues SQL pour les graphiques :
 
-## Base de données
+```
+docker compose exec -T database psql -U app -d app < ../data/vues.sql
+```
 
-- Base : `app`
-- Table : `impots_locaux`
-- Utilisateur : `app`
-- Mot de passe : `!ChangeMe!`
-- Port : `5432`
+6. Démarrer le serveur API :
 
-## Modèle de données (impots_locaux)
+```
+docker compose up -d php
+```
 
-Champs principaux :
+Docs Swagger :
 
-- `annee`
-- `type_impot` (TFPNB, TFPB, TH, CFE)
-- `collectivite` (COMMUNE, EPCI, DEPARTEMENT)
-- `base_nette`, `taux_net`, `produit_net`, `nb_articles`
-- `code_departement`, `code_commune`, `libelle_commune`
-- `code_siren_epci`, `libelle_epci`
+- https://localhost/docs
+- (fallback) http://localhost/docs
 
-## Avancement
+## Important : montage des données
 
-### ✅ Fait
+Dans [api-platform-4.1.0/compose.override.yaml](api-platform-4.1.0/compose.override.yaml), le montage doit être :
 
-- Installation API Platform + Doctrine
-- Import REI via fixtures + normalisation des nombres
-- Migrations + entité `ImpotsLocaux`
+```
+  - ../data:/data/rei:ro
+```
 
-### ⏳ À faire
+Cela garde `/data` **écrivable** pour Caddy (TLS) et monte les REI dans `/data/rei`.
 
-- Endpoints d’agrégation :
-	- Série temporelle par région
-	- Corrélation taux ↔ volume par département
-	- Répartition par région
-- Documentation Swagger détaillée
+Les chemins utilisés par les fixtures sont dans :
 
-## Endpoints actuels
+- [api-platform-4.1.0/api/src/DataFixtures/ImpotsLocauxFixtures.php](api-platform-4.1.0/api/src/DataFixtures/ImpotsLocauxFixtures.php)
 
-- API REST (lecture) fournie par API Platform pour l’entité `ImpotsLocaux`.
+## Vérifications rapides
 
-## Notes
+Compter les lignes importées :
 
-- Les données sont volumineuses : l’import utilise un batch et un `memory_limit` plus élevé.
-- Les agrégations doivent être faites côté serveur (SQL/Doctrine) pour minimiser le volume.
+```
+docker compose run --rm --entrypoint php php bin/console doctrine:query:sql "SELECT COUNT(*) AS total FROM impots_locaux"
+```
 
-## Branches liées aux issues
+Compter par année :
 
-- `2-mise-en-place-de-l-api-platform-et-configuration-doctrine`
-- `3-importation-des-donnees-rei-via-fixtures`
+```
+docker compose run --rm --entrypoint php php bin/console doctrine:query:sql "SELECT annee, COUNT(*) FROM impots_locaux GROUP BY annee"
+```
+
+## Endpoints des graphiques (API)
+
+### 1) Série temporelle
+
+
+
+Exemple :
+
+```
+curl -k -H "accept: application/ld+json" \
+"https://localhost/vue_serie_temporelles?annee=2022&type_impot=TFPB"
+```
+
+### 2) Corrélation (nuage de points)
+
+=
+
+Exemple :
+
+```
+curl -k -H "accept: application/ld+json" \
+"https://localhost/vue_correlations?collectivite=COMMUNE&codeDepartement=76&annee=2017&typeImpot=TFPB"
+```
+
+
+
+Exemple :
+
+```
+curl -k -H "accept: application/ld+json" \
+"https://localhost/vue_repartition_regions?annee=2022&typeImpot=TFPB"
+```
+
+## Vues SQL (agrégations serveur)
+
+Le fichier [data/vues.sql](data/vues.sql) crée :
+
+- `vue_serie_temporelle`
+- `vue_correlation`
+- `vue_repartition_region`
+
+Si les vues sont vides, vérifier :
+
+1) Les données sont bien importées
+2) Les vues sont **des vues** (pas des tables)
+
+Suppression + recréation si besoin :
+
+```
+docker compose exec -T database psql -U app -d app -c "DROP VIEW IF EXISTS vue_serie_temporelle, vue_correlation, vue_repartition_region;"
+docker compose exec -T database psql -U app -d app < ../data/vues.sql
+```
+
+## Dépannage
+
+### /docs ne répond pas
+
+- Vérifier que `/data` n’est pas en lecture seule.
+- Le montage doit être `/data/rei` (voir plus haut).
+- Redémarrer le service PHP :
+
+```
+docker compose restart php
+```
+
+### Codes département bizarres (`_x0035_9`)
+
+Les codes Excel sont normalisés à l’import. Relancer l’import après toute modification de mapping.
+
+## Commandes utiles (API)
+
+- Migrations :
+```
+docker compose run --rm --entrypoint php php bin/console doctrine:migrations:migrate -n
+```
+
+- Import data :
+```
+docker compose run --rm --entrypoint php php -d memory_limit=2G bin/console doctrine:fixtures:load --no-interaction --append
+```
+
+- Docs :
+```
+https://localhost/docs
+```
