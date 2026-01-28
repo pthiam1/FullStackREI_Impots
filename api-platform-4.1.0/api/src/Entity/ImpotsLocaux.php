@@ -6,6 +6,8 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
+
 
 #[ORM\Entity]
 #[ORM\Table(name: 'impots_locaux')]
@@ -14,6 +16,7 @@ use Doctrine\ORM\Mapping as ORM;
         new Get(),
         new GetCollection()
     ],
+        normalizationContext: ['groups' => ['vue:read']],
     paginationEnabled: false
 )]
 class ImpotsLocaux
@@ -21,6 +24,7 @@ class ImpotsLocaux
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
+    
     private ?int $id = null;
 
     #[ORM\Column(type: 'integer')]
@@ -63,7 +67,7 @@ class ImpotsLocaux
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $codeSirenEpci = null;
 
-    #[ORM\Column(type: 'string', length: 80, nullable: true)]
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $libelleEpci = null;
 
     // =====================
