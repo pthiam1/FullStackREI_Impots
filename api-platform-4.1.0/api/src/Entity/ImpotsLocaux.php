@@ -16,58 +16,74 @@ use Symfony\Component\Serializer\Annotation\Groups;
         new Get(),
         new GetCollection()
     ],
-        normalizationContext: ['groups' => ['vue:read']],
-    paginationEnabled: false
+    normalizationContext: ['groups' => ['vue:read']],
+    paginationEnabled: true,
+    paginationItemsPerPage: 30,
+    paginationMaximumItemsPerPage: 100
 )]
 class ImpotsLocaux
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    
+    #[Groups(['vue:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: 'integer')]
+    #[Groups(['vue:read'])]
     private int $annee;
 
     #[ORM\Column(type: 'string', length: 10)]
+    #[Groups(['vue:read'])]
     private string $typeImpot;
     // TFPB, TFPNB, TH, CFE
 
     #[ORM\Column(type: 'string', length: 10, nullable: true)]
+    #[Groups(['vue:read'])]
     private ?string $codeRegion = null;
 
     #[ORM\Column(type: 'string', length: 100, nullable: true)]
+    #[Groups(['vue:read'])]
     private ?string $libelleRegion = null;
 
     #[ORM\Column(type: 'string', length: 20, nullable: true)]
+    #[Groups(['vue:read'])]
     private ?string $codeCommune = null;
 
     #[ORM\Column(type: 'string', length: 10, nullable: true)]
+    #[Groups(['vue:read'])]
     private ?string $codeDepartement = null;
 
     #[ORM\Column(type: 'string', length: 20)]
+    #[Groups(['vue:read'])]
     private string $collectivite;
 
     #[ORM\Column(type: 'float', nullable: true)]
+    #[Groups(['vue:read'])]
     private ?float $baseNette = null;
 
     #[ORM\Column(type: 'string', length: 100, nullable: true)]
+    #[Groups(['vue:read'])]
     private ?string $libelleCommune = null;
 
     #[ORM\Column(type: 'float', nullable: true)]
+    #[Groups(['vue:read'])]
     private ?float $tauxNet = null;
 
     #[ORM\Column(type: 'bigint', nullable: true)]
+    #[Groups(['vue:read'])]
     private ?int $produitNet = null;
 
     #[ORM\Column(type: 'integer', nullable: true)]
+    #[Groups(['vue:read'])]
     private ?int $nbArticles = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[Groups(['vue:read'])]
     private ?string $codeSirenEpci = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[Groups(['vue:read'])]
     private ?string $libelleEpci = null;
 
     // =====================
