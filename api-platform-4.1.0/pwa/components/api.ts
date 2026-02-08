@@ -7,3 +7,11 @@ export async function fetchSerie(anneeDebut: number, anneeFin: number, impot: st
   const json = await r.json();
   return json["member"] || [];
 }
+
+export async function fetchRepartition(annee: number, impot: string) {
+  const r = await fetch(
+    `${API_URL}/vue_repartition_regions?typeImpot=${impot}&annee=${annee}`
+  );
+  const json = await r.json();
+  return json["member"] || [];
+}

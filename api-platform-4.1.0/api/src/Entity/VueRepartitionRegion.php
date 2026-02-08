@@ -12,7 +12,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
 #[ORM\Table(name: "vue_repartition_region")]
 #[ApiResource(
     operations: [ new GetCollection() ],
-        normalizationContext: ['groups' => ['vue:read']],
+    normalizationContext: ['groups' => ['vue:read']],
     paginationEnabled: false
 )]
 #[ApiFilter(SearchFilter::class, properties: ['typeImpot' => 'exact', 'annee' => 'exact', 'codeRegion' => 'exact'])]
@@ -20,21 +20,27 @@ class VueRepartitionRegion
 {
     #[ORM\Id]
     #[ORM\Column(type: "integer")]
+    #[Groups(['vue:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: "string", length: 10)]
+    #[Groups(['vue:read'])]
     private string $codeRegion;
 
     #[ORM\Column(type: "string", length: 100)]
+    #[Groups(['vue:read'])]
     private string $libelleRegion;
 
     #[ORM\Column(type: "integer")]
+    #[Groups(['vue:read'])]
     private int $annee;
 
     #[ORM\Column(type: "string", length: 10)]
+    #[Groups(['vue:read'])]
     private string $typeImpot;
 
     #[ORM\Column(type: "bigint")]
+    #[Groups(['vue:read'])]
     private int $totalProduit;
 
     public function getId(): ?int { return $this->id; }
