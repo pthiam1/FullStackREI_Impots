@@ -21,26 +21,8 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
   const [hoveredPoint, setHoveredPoint] = useState<CorrelationData | null>(null);
   const [mousePos, setMousePos] = useState<{ x: number; y: number } | null>(null);
 
-  useEffect(() => {
-    setLoading(true);
-    fetchCorrelation(departement, annee, impot)
-      .then((res: any[]) => {
-        const parsed = res.map((d: any) => ({
-          taux: +d.tauxNet,
-          produit: +d.produitNet,
-          commune: d.libelleCommune || d.codeCommune || "Inconnu"
-        })).filter((d: CorrelationData) => !isNaN(d.taux) && !isNaN(d.produit));
-        setData(parsed);
-      })
-      .catch(err => {
-        console.error("Erreur lors du chargement:", err);
-        setData([]);
-      })
-      .finally(() => setLoading(false));
-  }, [annee, departement, impot]);
-
-  useEffect(() => {
-    if (!canvasRef.current || data.length === 0) return;
+  const drawCanvas = (dataPoints: CorrelationData[]) => {
+    if (!canvasRef.current || dataPoints.length === 0) return;
 
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
@@ -56,14 +38,17 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
     canvas.style.height = `${height}px`;
     ctx.scale(dpr, dpr);
 
+    // NETTOYER LE CANVAS
+    ctx.clearRect(0, 0, width, height);
+
     const margin = { top: 40, right: 40, bottom: 80, left: 100 };
 
     // Filtrer outliers PLUS AGRESSIVEMENT (90e percentile au lieu de 95e)
-    const produits = data.map(d => d.produit).sort((a, b) => a - b);
+    const produits = dataPoints.map(d => d.produit).sort((a, b) => a - b);
     const p90 = d3.quantile(produits, 0.90) || d3.max(produits) || 1;
-    const filteredData = data.filter(d => d.produit <= p90 * 1.2);
+    const filteredData = dataPoints.filter(d => d.produit <= p90 * 1.2);
 
-    console.log(`Affichage de ${filteredData.length} communes sur ${data.length}`);
+    console.log(`Affichage de ${filteredData.length} communes sur ${dataPoints.length}`);
 
     // Échelles
     const xScale = d3.scaleLinear()
@@ -173,7 +158,7 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
       const x = xScale(point.taux);
       const y = yScale(point.produit);
       const isHovered = hoveredPoint?.commune === point.commune;
-      const radius = isHovered ? 12 : 7;  // AUGMENTÉ de 5→7 et 8→12
+      const radius = isHovered ? 12 : 7;
 
       // Ombre PLUS FORTE pour tous les points
       if (isHovered) {
@@ -197,20 +182,20 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
 
       // Dégradé radial PLUS SATURÉ
       const gradient = ctx.createRadialGradient(x - radius/3, y - radius/3, 0, x, y, radius);
-      gradient.addColorStop(0, "#8b5cf6");  // Plus violet
+      gradient.addColorStop(0, "#8b5cf6");
       gradient.addColorStop(0.5, "#667eea");
-      gradient.addColorStop(1, "#5a67d8");   // Plus foncé
+      gradient.addColorStop(1, "#5a67d8");
 
       // Point principal
       ctx.fillStyle = gradient;
-      ctx.globalAlpha = isHovered ? 1 : 0.85;  // PLUS OPAQUE
+      ctx.globalAlpha = isHovered ? 1 : 0.85;
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
 
       // Bordure blanche PLUS ÉPAISSE
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = isHovered ? 4 : 2.5;  // AUGMENTÉ
+      ctx.lineWidth = isHovered ? 4 : 2.5;
       ctx.globalAlpha = 1;
       ctx.stroke();
 
@@ -225,8 +210,36 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
     });
+  };
 
-  }, [data, hoveredPoint]);
+  useEffect(() => {
+    setLoading(true);
+    
+    fetchCorrelation(departement, annee, impot)
+      .then((res: any[]) => {
+        const parsed = res.map((d: any) => ({
+          taux: +d.tauxNet,
+          produit: +d.produitNet,
+          commune: d.libelleCommune || d.codeCommune || "Inconnu"
+        })).filter((d: CorrelationData) => !isNaN(d.taux) && !isNaN(d.produit));
+        
+        setData(parsed);
+        
+        setTimeout(() => drawCanvas(parsed), 0);
+      })
+      .catch(err => {
+        console.error("Erreur lors du chargement:", err);
+        setData([]);
+      })
+      .finally(() => setLoading(false));
+  }, [annee, departement, impot]);
+
+  // Redessiner quand hoveredPoint change
+  useEffect(() => {
+    if (data.length > 0) {
+      drawCanvas(data);
+    }
+  }, [hoveredPoint]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!canvasRef.current || data.length === 0) return;
@@ -261,7 +274,7 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
       const py = yScale(point.produit);
       const dist = Math.sqrt((x - px) ** 2 + (y - py) ** 2);
 
-      if (dist < 15 && dist < minDist) {  // Zone de détection augmentée
+      if (dist < 15 && dist < minDist) {
         minDist = dist;
         closestPoint = point;
       }

@@ -82,10 +82,10 @@ export default function RepartitionPage() {
                   outline: "none"
                 }}
               >
-                <option value="TFPB">TFPB</option>
-                <option value="TFPNB">TFPNB</option>
-                <option value="TH">TH</option>
-                <option value="CFE">CFE</option>
+                <option value="TFPB">TFPB - Taxe Foncière Propriétés Bâties</option>
+                <option value="TFPNB">TFPNB - Taxe Foncière Propriétés Non Bâties</option>
+                <option value="TH">TH - Taxe d'Habitation</option>
+                <option value="CFE">CFE - Cotisation Foncière des Entreprises</option>
               </select>
             </div>
 
