@@ -15,3 +15,20 @@ export async function fetchRepartition(annee: number, impot: string) {
   const json = await r.json();
   return json["member"] || [];
 }
+export async function fetchCorrelation(
+  departement: string,
+  annee: number,
+  typeImpot: string
+) {
+  const r = await fetch(
+    `${API_URL}/vue_correlations?collectivite=COMMUNE&codeDepartement=${departement}&annee=${annee}&typeImpot=${typeImpot}`
+  );
+
+  if (!r.ok) {
+    throw new Error("Erreur lors du chargement du nuage de points");
+  }
+
+  const json = await r.json();
+
+  return json["member"] || [];
+}

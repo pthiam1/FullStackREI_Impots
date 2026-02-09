@@ -6,6 +6,10 @@
 -- =========================================
 -- 1️⃣ Vue : Série temporelle par région
 -- =========================================
+DROP VIEW IF EXISTS vue_serie_temporelle CASCADE;
+DROP VIEW IF EXISTS vue_correlation CASCADE;
+DROP VIEW IF EXISTS vue_repartition_region CASCADE;
+
 CREATE OR REPLACE VIEW vue_serie_temporelle AS
 SELECT
     row_number() OVER () AS id,       -- clé primaire pour Doctrine
@@ -37,6 +41,7 @@ WHERE collectivite = 'COMMUNE';
 -- =========================================
 -- 3️⃣ Vue : Répartition par région (diagramme circulaire)
 -- =========================================
+
 CREATE OR REPLACE VIEW vue_repartition_region AS
 SELECT
     row_number() OVER () AS id,

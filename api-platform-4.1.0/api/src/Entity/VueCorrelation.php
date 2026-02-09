@@ -9,12 +9,11 @@ use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
 use Symfony\Component\Serializer\Annotation\Groups;
 
-
 #[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: "vue_correlation")]
 #[ApiResource(
     operations: [ new GetCollection() ],
-        normalizationContext: ['groups' => ['vue:read']],
+    normalizationContext: ['groups' => ['vue:read']],
     paginationEnabled: false
 )]
 #[ApiFilter(RangeFilter::class, properties: ['tauxNet', 'produitNet'])]
@@ -23,30 +22,39 @@ class VueCorrelation
 {
     #[ORM\Id]
     #[ORM\Column(type: "integer")]
+    #[Groups(['vue:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: "string", length: 10)]
+    #[Groups(['vue:read'])]
     private string $codeDepartement;
 
     #[ORM\Column(type: "string", length: 20)]
+    #[Groups(['vue:read'])]
     private string $codeCommune;
 
     #[ORM\Column(type: "string", length: 100)]
+    #[Groups(['vue:read'])]
     private string $libelleCommune;
 
     #[ORM\Column(type: "string", length: 10)]
+    #[Groups(['vue:read'])]
     private string $typeImpot;
 
     #[ORM\Column(type: "string", length: 20)]
+    #[Groups(['vue:read'])]
     private string $collectivite;
 
     #[ORM\Column(type: "integer")]
+    #[Groups(['vue:read'])]
     private int $annee;
 
     #[ORM\Column(type: "float", nullable: true)]
+    #[Groups(['vue:read'])]
     private ?float $tauxNet = null;
 
     #[ORM\Column(type: "bigint", nullable: true)]
+    #[Groups(['vue:read'])]
     private ?int $produitNet = null;
 
     public function getId(): ?int { return $this->id; }
