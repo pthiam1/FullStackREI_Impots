@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ScatterPlot from "../components/charts/ScatterPlot";
+import {DEPARTEMENTS_CODES, DEPARTEMENTS_MAP, getDepartementName} from "../utils/departements";
 
 export default function CorrelationPage() {
   const [annee, setAnnee] = useState<number>(2017);
@@ -148,7 +149,7 @@ export default function CorrelationPage() {
               background: "linear-gradient(to bottom, transparent, #e2e8f0, transparent)"
             }} />
 
-            {/* Département */}
+            {/* Département - LISTE DÉROULANTE */}
             <div style={{
               display: "flex",
               flexDirection: "column",
@@ -163,25 +164,35 @@ export default function CorrelationPage() {
               }}>
                 Département
               </label>
-              <input
-                type="text"
+              <select
                 value={departement}
                 onChange={e => setDepartement(e.target.value)}
-                placeholder="Ex: 75"
                 style={{
-                  padding: "12px 16px",
+                  padding: "12px 40px 12px 16px",
                   border: "2px solid #e2e8f0",
                   borderRadius: "12px",
                   fontSize: "15px",
                   fontWeight: "500",
-                  width: "120px",
                   backgroundColor: "white",
+                  cursor: "pointer",
                   transition: "all 0.3s",
-                  outline: "none"
+                  outline: "none",
+                  appearance: "none",
+                  backgroundImage: "url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27currentColor%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e')",
+                  backgroundRepeat: "no-repeat",
+                  backgroundPosition: "right 12px center",
+                  backgroundSize: "20px",
+                  minWidth: "280px"
                 }}
-                onFocus={e => e.target.style.borderColor = "#667eea"}
-                onBlur={e => e.target.style.borderColor = "#e2e8f0"}
-              />
+                onMouseOver={e => e.currentTarget.style.borderColor = "#667eea"}
+                onMouseOut={e => e.currentTarget.style.borderColor = "#e2e8f0"}
+              >
+                {DEPARTEMENTS_CODES.map((code) => (
+                  <option key={code} value={code}>
+                    {code} - {getDepartementName(code)}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>
