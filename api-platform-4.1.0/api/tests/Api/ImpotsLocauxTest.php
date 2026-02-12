@@ -17,15 +17,18 @@ class ImpotsLocauxTest extends ApiTestCase
         // On récupère les données sous forme de tableau
         $data = $response->toArray();
 
-        // On utilise des assertions standards pour éviter les conflits de version PHPUnit/API Platform
+        // On utilise des assertions standards
         $this->assertArrayHasKey('@context', $data);
         $this->assertStringContainsString('/contexts/VueSerieTemporelle', $data['@context']);
         $this->assertEquals('/vue_serie_temporelles', $data['@id']);
-        $this->assertEquals('hydra:Collection', $data['@type']);
+        
+        // Accepte "hydra:Collection" OU "Collection" (si compacté via @context)
+        $this->assertStringContainsString('Collection', $data['@type']);
 
-        // Vérification optionnelle du contenu
-        // if (isset($data['hydra:member'])) {
-        //     $this->assertIsArray($data['hydra:member']);
+        // Vérification optionnelle du contenu (member ou hydra:member)
+        // $members = $data['hydra:member'] ?? $data['member'] ?? [];
+        // if (count($members) > 0) {
+        //     $this->assertIsArray($members);
         // }
     }
 
@@ -34,10 +37,13 @@ class ImpotsLocauxTest extends ApiTestCase
         $client = static::createClient();
         $response = $client->request('GET', '/vue_serie_temporelles');
         $data = $response->toArray();
+        
+        // Supporte les deux formats (Compacté ou verbeux)
+        $members = $data['hydra:member'] ?? $data['member'] ?? [];
 
         // Vérification de sécurité avant d'accéder à l'index 0
-        if (isset($data['hydra:member']) && is_array($data['hydra:member']) && count($data['hydra:member']) > 0) {
-            $iri = $data['hydra:member'][0]['@id'];
+        if (is_array($members) && count($members) > 0) {
+            $iri = $members[0]['@id'];
             
             // On teste le GET sur cet item
             $client->request('GET', $iri);
@@ -45,7 +51,7 @@ class ImpotsLocauxTest extends ApiTestCase
             $this->assertResponseIsSuccessful();
             $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
         } else {
-            $this->markTestSkipped('Aucune donnée disponible dans vue_serie_temporelles pour le test unitaire.');
+            $this->markTestSkipped('Aucune donnée disponible dans vue_serie_temporelle pour le test unitaire.');
         }
     }
 }
