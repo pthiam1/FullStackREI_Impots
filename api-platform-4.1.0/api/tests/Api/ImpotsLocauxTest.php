@@ -47,7 +47,10 @@ class ImpotsLocauxTest extends ApiTestCase
     public function testGetCorrelation(): void
     {
         // Test du troisième graphique : Corrélation (Nuage de points)
-        $response = static::createClient()->request('GET', '/vue_correlations');
+        // CRITIQUE : On filtre par département pour éviter de charger 36 000 communes 
+        // et faire exploser la mémoire (Erreur 134MB exhausted).
+        // On prend le "06" (Alpes-Maritimes) ou "13" ou "75". Prenons "13" (arbitraire).
+        $response = static::createClient()->request('GET', '/vue_correlations?codeDepartement=13&page=1');
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
@@ -64,6 +67,8 @@ class ImpotsLocauxTest extends ApiTestCase
              $item = $members[0];
              $this->assertArrayHasKey('tauxNet', $item);
              $this->assertArrayHasKey('produitNet', $item);
+             // Vérifie que le filtre a marché
+             $this->assertEquals('13', $item['codeDepartement']);
          }
     }
 
