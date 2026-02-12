@@ -12,7 +12,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
 #[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: "vue_correlation")]
 #[ApiResource(
-    operations: [ new GetCollection() ],
+    operations: [ new GetCollection(uriTemplate: '/vue_correlations') ],
     normalizationContext: ['groups' => ['vue:read']],
     paginationEnabled: false
 )]
