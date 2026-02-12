@@ -18,6 +18,7 @@ class ImpotsLocauxFixtures extends Fixture
     {
         $files = [
             ['path' => '/data/rei/rei-2017-fichier-notice-trace/REI_COMPLET_2017.xlsx', 'annee' => 2017],
+            ['path' => '/data/rei/rei-2018-fichier-notice-trace/REI_COMPLET_2018.xlsx', 'annee' => 2018],
             ['path' => '/data/rei/rei-2019-fichier-notice-trace/REI_COMPLET_2019.xlsx', 'annee' => 2019],
             ['path' => '/data/rei/rei-2020-fichier-notice-trace/REI_COMPLET_2020.xlsx', 'annee' => 2020],
             ['path' => '/data/rei/rei-2021-fichier-notice-trace/REI_2021.xlsx', 'annee' => 2021],
