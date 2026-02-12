@@ -77,7 +77,8 @@ class ImpotsLocauxTest extends ApiTestCase
     public function testGetImpotsLocaux(): void
     {
         // Test de l'accès aux données brutes (Table Admin)
-        $response = static::createClient()->request('GET', '/impots_locaux');
+        // Note: API Platform pluralise par défaut : impots_locaux -> impots_locauxes
+        $response = static::createClient()->request('GET', '/impots_locauxes');
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
