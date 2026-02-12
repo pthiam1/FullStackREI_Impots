@@ -66,4 +66,33 @@ class ImpotsLocauxTest extends ApiTestCase
              $this->assertArrayHasKey('produitNet', $item);
          }
     }
+
+    public function testGetImpotsLocaux(): void
+    {
+        // Test de l'accès aux données brutes (Table Admin)
+        $response = static::createClient()->request('GET', '/impots_locaux');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+        
+        $data = $response->toArray();
+        $this->assertStringContainsString('Collection', $data['@type']);
+    }
+
+    public function testGetSerieTemporelleFiltered(): void
+    {
+        // Test Fonctionnel : Filtre par type d'impôt (TFPB)
+        // Vérifie que le filtre SQL fonctionne et ne renvoie QUE du TFPB
+        $response = static::createClient()->request('GET', '/vue_serie_temporelles?typeImpot=TFPB');
+
+        $this->assertResponseIsSuccessful();
+        $data = $response->toArray();
+        
+        $members = $data['hydra:member'] ?? $data['member'] ?? [];
+        
+        // Si on a des résultats, on vérifie qu'ils sont tous de type TFPB
+        foreach ($members as $item) {
+            $this->assertEquals('TFPB', $item['typeImpot'], 'Le filtre a échoué : un impôt autre que TFPB a été renvoyé.');
+        }
+    }
 }
