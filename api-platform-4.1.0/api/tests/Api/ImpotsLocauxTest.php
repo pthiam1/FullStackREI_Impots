@@ -70,6 +70,7 @@ class ImpotsLocauxTest extends ApiTestCase
              $this->assertArrayHasKey('tauxNet', $item);
              $this->assertArrayHasKey('produitNet', $item);
              // Vérifie que le filtre a marché
+             $this->assertArrayHasKey('codeDepartement', $item, 'Le champ codeDepartement est manquant dans la réponse JSON.');
              $this->assertEquals('13', $item['codeDepartement']);
          }
     }
@@ -100,6 +101,7 @@ class ImpotsLocauxTest extends ApiTestCase
         
         // Si on a des résultats, on vérifie qu'ils sont tous de type TFPB
         foreach ($members as $item) {
+            $this->assertArrayHasKey('typeImpot', $item, 'Le champ typeImpot est manquant dans la réponse JSON.');
             $this->assertEquals('TFPB', $item['typeImpot'], 'Le filtre a échoué : un impôt autre que TFPB a été renvoyé.');
         }
     }

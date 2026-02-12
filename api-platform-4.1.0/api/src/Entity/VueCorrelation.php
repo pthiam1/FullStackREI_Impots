@@ -57,7 +57,9 @@ class VueCorrelation
     #[Groups(['vue:read'])]
     private ?int $produitNet = null;
 
+    // Cache update force
     public function getId(): ?int { return $this->id; }
+    #[Groups(['vue:read'])]
     public function getCodeDepartement(): string { return $this->codeDepartement; }
     public function getCodeCommune(): string { return $this->codeCommune; }
     public function getLibelleCommune(): string { return $this->libelleCommune; }
