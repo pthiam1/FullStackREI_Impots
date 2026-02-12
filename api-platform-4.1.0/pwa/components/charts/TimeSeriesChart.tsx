@@ -185,12 +185,14 @@ export default function TimeSeriesChart({ anneeDebut, anneeFin, impot }: TimeSer
         {Array.from(dataByRegion.entries()).map(([region, values]) => {
           const isHovered = hoveredRegion === region;
           const isDimmed = hoveredRegion !== null && !isHovered;
+          // TRI PAR ANNÉE 
+          const sortedValues = values.sort((a, b) => a.annee - b.annee);
 
           return (
             <g key={region}>
               {/* Ligne */}
               <path
-                d={line(values) || undefined}
+                d={line(sortedValues) || undefined}
                 stroke={color(region)}
                 fill="none"
                 strokeWidth={isHovered ? 4 : 3}
@@ -205,7 +207,7 @@ export default function TimeSeriesChart({ anneeDebut, anneeFin, impot }: TimeSer
               />
               
               {/* Points */}
-              {values.map((point: SerieData) => (
+              {sortedValues.map((point: SerieData) => (
                 <circle
                   key={`${region}-${point.annee}`}
                   cx={x(point.annee)}
