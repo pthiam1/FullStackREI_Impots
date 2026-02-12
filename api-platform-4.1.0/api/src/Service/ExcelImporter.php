@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Service;
 
 use OpenSpout\Reader\XLSX\Reader as XlsxReader;
@@ -16,7 +17,6 @@ class ExcelImporter
 
     /**
      * Importe un fichier REI (.xlsx) dans la table impots_locaux
-     * avec toutes les colonnes nécessaires.
      */
     public function import(string $filePath, int $annee): void
     {
@@ -24,32 +24,43 @@ class ExcelImporter
         $count = 0;
         $rowsBuffer = [];
 
-        // ⚡ Désactive le SQL logger pour éviter la surcharge mémoire
-
         $reader = new XlsxReader();
         $reader->open($filePath);
 
+        // ⚡ Désactive le SQL logger pour éviter la surcharge mémoire
         $this->connection->getConfiguration()->setMiddlewares([]);
 
         $sheetIterator = $reader->getSheetIterator();
         $sheet = $sheetIterator->current();
         $rowIterator = $sheet->getRowIterator();
 
-        // Lecture des headers
-        $headers = [];
-        foreach ($rowIterator as $row) {
-            $headers = array_map('strval', $row->toArray());
-            break;
-        }
-        $normalizedHeaders = array_map([$this, 'normalizeHeader'], $headers);
+        // --- CORRECTION : RECHERCHE DYNAMIQUE DU HEADER ---
+        $normalizedHeaders = [];
+        $headerFound = false;
 
+        foreach ($rowIterator as $row) {
+            $cells = $row->toArray();
+            $rowString = implode(' ', array_map('strval', $cells));
+
+            // On cherche la ligne qui contient DEPARTEMENT pour identifier le header
+            if (stripos($rowString, 'DEPARTEMENT') !== false || stripos($rowString, 'DEP') !== false) {
+                $normalizedHeaders = array_map([$this, 'normalizeHeader'], array_map('strval', $cells));
+                $headerFound = true;
+                break; 
+            }
+        }
+
+        if (!$headerFound) {
+            $reader->close();
+            throw new \Exception("Impossible de localiser la ligne d'en-tête pour l'année $annee.");
+        }
+
+        // --- REPRISE DE TA LOGIQUE DE MAPPING ---
         $findIndex = function (array $exactCandidates = [], array $containsCandidates = []) use ($normalizedHeaders): ?int {
             foreach ($exactCandidates as $candidate) {
                 $needle = $this->normalizeHeader($candidate);
                 $idx = array_search($needle, $normalizedHeaders, true);
-                if ($idx !== false) {
-                    return $idx;
-                }
+                if ($idx !== false) return $idx;
             }
 
             foreach ($containsCandidates as $tokens) {
@@ -57,8 +68,7 @@ class ExcelImporter
                 foreach ($normalizedHeaders as $idx => $header) {
                     $ok = true;
                     foreach ($needles as $needle) {
-                        if ($needle === '') continue;
-                        if (strpos($header, $needle) === false) {
+                        if ($needle === '' || strpos($header, $needle) === false) {
                             $ok = false;
                             break;
                         }
@@ -69,7 +79,6 @@ class ExcelImporter
             return null;
         };
 
-        // Map des colonnes
         $mapColonnes = [
             'code_departement' => $findIndex(['DEP', 'DEPARTEMENT']),
             'code_commune'     => $findIndex(['COM', 'COMMUNE']),
@@ -81,15 +90,15 @@ class ExcelImporter
 
             // TFPNB
             'TFPNB_COMMUNE'    => [
-                'base' => $findIndex(['B11', 'FNB - COMMUNE / BASE NETTE'], [['FNB', 'COMMUNE', 'BASE NETTE']]),
-                'taux' => $findIndex(['B12', 'FNB - COMMUNE / TAUX NET'], [['FNB', 'COMMUNE', 'TAUX NET']]),
-                'produit' => $findIndex(['B13', 'FNB - COMMUNE / MONTANT NET', 'FNB - COMMUNE / MONTANT REEL'], [['FNB', 'COMMUNE', 'MONTANT']]),
-                'nb' => $findIndex(['B14', "FNB - COMMUNE / NOMBRE D'ARTICLES"], [['FNB', 'COMMUNE', "NOMBRE", 'ARTICLES']]),
+                'base' => $findIndex(['B11'], [['FNB', 'COMMUNE', 'BASE NETTE']]),
+                'taux' => $findIndex(['B12'], [['FNB', 'COMMUNE', 'TAUX NET']]),
+                'produit' => $findIndex(['B13'], [['FNB', 'COMMUNE', 'MONTANT']]),
+                'nb' => $findIndex(['B14'], [['FNB', 'COMMUNE', "NOMBRE", 'ARTICLES']]),
             ],
             'TFPNB_EPCI'       => [
-                'base' => $findIndex(['B31', 'FNB - GFP / BASE NETTE'], [['FNB', 'GFP', 'BASE NETTE'], ['FNB', 'INTERCOMMUNALITE', 'BASE NETTE']]),
-                'taux' => $findIndex(['B32', 'FNB - GFP / TAUX APPLICABLE SUR LE TERRITOIRE DE LA COMMUNE'], [['FNB', 'GFP', 'TAUX']]),
-                'produit' => $findIndex(['B33', 'FNB - GFP / MONTANT NET', 'FNB - GFP / MONTANT REEL'], [['FNB', 'GFP', 'MONTANT']]),
+                'base' => $findIndex(['B31'], [['FNB', 'GFP', 'BASE NETTE']]),
+                'taux' => $findIndex(['B32'], [['FNB', 'GFP', 'TAUX']]),
+                'produit' => $findIndex(['B33'], [['FNB', 'GFP', 'MONTANT']]),
             ],
             'TFPNB_DEPARTEMENT'=> [
                 'base' => $findIndex(['B41'], [['FNB', 'DEPART', 'BASE']]),
@@ -99,15 +108,15 @@ class ExcelImporter
 
             // TFPB
             'TFPB_COMMUNE'     => [
-                'base' => $findIndex(['E11', 'FB - COMMUNE / BASE NETTE'], [['FB', 'COMMUNE', 'BASE NETTE']]),
-                'taux' => $findIndex(['E12', 'FB - COMMUNE / TAUX NET'], [['FB', 'COMMUNE', 'TAUX NET']]),
-                'produit' => $findIndex(['E13', 'FB - COMMUNE / MONTANT NET', 'FB - COMMUNE / MONTANT REEL'], [['FB', 'COMMUNE', 'MONTANT']]),
-                'nb' => $findIndex(['E14', "FB - COMMUNE / NOMBRE D'ARTICLES"], [['FB', 'COMMUNE', "NOMBRE", 'ARTICLES']]),
+                'base' => $findIndex(['E11'], [['FB', 'COMMUNE', 'BASE NETTE']]),
+                'taux' => $findIndex(['E12'], [['FB', 'COMMUNE', 'TAUX NET']]),
+                'produit' => $findIndex(['E13'], [['FB', 'COMMUNE', 'MONTANT']]),
+                'nb' => $findIndex(['E14'], [['FB', 'COMMUNE', "NOMBRE", 'ARTICLES']]),
             ],
             'TFPB_EPCI'        => [
-                'base' => $findIndex(['E31'], [['FB', 'GFP', 'BASE NETTE'], ['FB', 'INTERCOMMUNALITE', 'BASE NETTE']]),
-                'taux' => $findIndex(['E32'], [['FB', 'GFP', 'TAUX'], ['FB', 'INTERCOMMUNALITE', 'TAUX']]),
-                'produit' => $findIndex(['E33'], [['FB', 'GFP', 'MONTANT'], ['FB', 'INTERCOMMUNALITE', 'MONTANT']]),
+                'base' => $findIndex(['E31'], [['FB', 'GFP', 'BASE NETTE']]),
+                'taux' => $findIndex(['E32'], [['FB', 'GFP', 'TAUX']]),
+                'produit' => $findIndex(['E33'], [['FB', 'GFP', 'MONTANT']]),
             ],
             'TFPB_DEPARTEMENT' => [
                 'base' => $findIndex(['E41'], [['FB', 'DEPART', 'BASE']]),
@@ -117,47 +126,44 @@ class ExcelImporter
 
             // TH
             'TH_COMMUNE'       => [
-                'base' => $findIndex(['H11'], [['TH', 'COMMUNE', 'BASE'], ['HABITATION', 'COMMUNE', 'BASE']]),
-                'taux' => $findIndex(['H12'], [['TH', 'COMMUNE', 'TAUX'], ['HABITATION', 'COMMUNE', 'TAUX']]),
-                'produit' => $findIndex(['H13'], [['TH', 'COMMUNE', 'MONTANT'], ['HABITATION', 'COMMUNE', 'MONTANT']]),
-                'nb' => $findIndex(['H14'], [['TH', 'COMMUNE', "NOMBRE"], ['HABITATION', 'COMMUNE', 'NOMBRE']]),
+                'base' => $findIndex(['H11'], [['TH', 'COMMUNE', 'BASE']]),
+                'taux' => $findIndex(['H12'], [['TH', 'COMMUNE', 'TAUX']]),
+                'produit' => $findIndex(['H13'], [['TH', 'COMMUNE', 'MONTANT']]),
+                'nb' => $findIndex(['H14'], [['TH', 'COMMUNE', "NOMBRE"]]),
             ],
             'TH_EPCI'          => [
-                'base' => $findIndex(['H31'], [['TH', 'GFP', 'BASE'], ['HABITATION', 'INTERCOMMUNALITE', 'BASE']]),
-                'taux' => $findIndex(['H32'], [['TH', 'GFP', 'TAUX'], ['HABITATION', 'INTERCOMMUNALITE', 'TAUX']]),
-                'produit' => $findIndex(['H33'], [['TH', 'GFP', 'MONTANT'], ['HABITATION', 'INTERCOMMUNALITE', 'MONTANT']]),
-                'nb' => $findIndex(['H34'], [['TH', 'GFP', 'NOMBRE'], ['HABITATION', 'INTERCOMMUNALITE', 'NOMBRE']]),
+                'base' => $findIndex(['H31'], [['TH', 'GFP', 'BASE']]),
+                'taux' => $findIndex(['H32'], [['TH', 'GFP', 'TAUX']]),
+                'produit' => $findIndex(['H33'], [['TH', 'GFP', 'MONTANT']]),
             ],
             'TH_DEPARTEMENT'   => [
-                'base' => $findIndex(['H41'], [['TH', 'DEPART', 'BASE'], ['HABITATION', 'DEPART', 'BASE']]),
-                'taux' => $findIndex(['H42'], [['TH', 'DEPART', 'TAUX'], ['HABITATION', 'DEPART', 'TAUX']]),
-                'produit' => $findIndex(['H43'], [['TH', 'DEPART', 'MONTANT'], ['HABITATION', 'DEPART', 'MONTANT']]),
+                'base' => $findIndex(['H41'], [['TH', 'DEPART', 'BASE']]),
+                'taux' => $findIndex(['H42'], [['TH', 'DEPART', 'TAUX']]),
+                'produit' => $findIndex(['H43'], [['TH', 'DEPART', 'MONTANT']]),
             ],
 
             // CFE
             'CFE_COMMUNE'      => [
-                'base' => $findIndex(['P11', 'CFE - COMMUNE / BASE'], [['CFE', 'COMMUNE', 'BASE']]),
-                'taux' => $findIndex(['P12', 'CFE - COMMUNE /TAUX NET', 'CFE - COMMUNE / TAUX NET'], [['CFE', 'COMMUNE', 'TAUX']]),
-                'produit' => $findIndex(['P13', 'CFE - COMMUNE / PRODUIT NET', 'CFE - COMMUNE / PRODUIT REEL NET'], [['CFE', 'COMMUNE', 'PRODUIT']]),
-                'nb' => $findIndex(['P14', 'CFE - COMMUNE / NOMBRE ARTICLES COMPORTANT UNE BASE TAXABLE DE CFE'], [['CFE', 'COMMUNE', 'NOMBRE', 'ARTICLES']]),
+                'base' => $findIndex(['P11'], [['CFE', 'COMMUNE', 'BASE']]),
+                'taux' => $findIndex(['P12'], [['CFE', 'COMMUNE', 'TAUX']]),
+                'produit' => $findIndex(['P13'], [['CFE', 'COMMUNE', 'PRODUIT']]),
+                'nb' => $findIndex(['P14'], [['CFE', 'COMMUNE', 'NOMBRE']]),
             ],
             'CFE_EPCI'         => [
-                'base' => $findIndex(['P31_1', 'P31', 'CFE - INTERCOMMUNALITE / BASE'], [['CFE', 'INTERCOMMUNALITE', 'BASE']]),
-                'taux' => $findIndex(['P32_1', 'P32', 'CFE - INTERCOMMUNALITE / TAUX NET'], [['CFE', 'INTERCOMMUNALITE', 'TAUX']]),
-                'produit' => $findIndex(['P33_1', 'P33', 'CFE - INTERCOMMUNALITE / PRODUIT NET'], [['CFE', 'INTERCOMMUNALITE', 'PRODUIT']]),
-                'nb' => $findIndex(['P34_1', 'P34', 'CFE - INTERCOMMUNALITE /NB ARTICLES'], [['CFE', 'INTERCOMMUNALITE', 'NOMBRE', 'ARTICLES']]),
+                'base' => $findIndex(['P31_1', 'P31'], [['CFE', 'INTERCOMMUNALITE', 'BASE']]),
+                'taux' => $findIndex(['P32_1', 'P32'], [['CFE', 'INTERCOMMUNALITE', 'TAUX']]),
+                'produit' => $findIndex(['P33_1', 'P33'], [['CFE', 'INTERCOMMUNALITE', 'PRODUIT']]),
+                'nb' => $findIndex(['P34_1', 'P34'], [['CFE', 'INTERCOMMUNALITE', 'NOMBRE']]),
             ],
         ];
 
         $typesImpots = ['TFPNB', 'TFPB', 'TH', 'CFE'];
         $collectivites = ['COMMUNE', 'EPCI', 'DEPARTEMENT'];
 
-        $rowIndex = 0;
+        // --- LECTURE DES DONNÉES ---
         foreach ($rowIterator as $row) {
-            $rowIndex++;
-            if ($rowIndex === 1 || $row->isEmpty()) continue;
-
             $data = $row->toArray();
+            if (empty(array_filter($data))) continue;
 
             // Données communes
             $commonData = [
@@ -173,10 +179,10 @@ class ExcelImporter
             foreach ($typesImpots as $type) {
                 foreach ($collectivites as $collectivite) {
                     $key = "{$type}_{$collectivite}";
-                    if (!isset($mapColonnes[$key])) continue;
+                    if (!isset($mapColonnes[$key]) || $mapColonnes[$key]['base'] === null) continue;
 
                     $cols = $mapColonnes[$key];
-                    $rowValues = [
+                    $rowsBuffer[] = [
                         'annee' => $annee,
                         'type_impot' => $type,
                         'collectivite' => $collectivite,
@@ -193,11 +199,9 @@ class ExcelImporter
                         'nb_articles' => isset($cols['nb']) ? $this->toInt($this->getValueAtIndex($data, $cols['nb'] ?? null)) : null,
                     ];
 
-                    $rowsBuffer[] = $rowValues;
-                    $count++;
-
                     if (count($rowsBuffer) >= $batchSize) {
                         $this->flushBatch($rowsBuffer);
+                        $count += count($rowsBuffer);
                         $rowsBuffer = [];
                         echo "✔ $count lignes insérées\n";
                     }
@@ -209,30 +213,15 @@ class ExcelImporter
 
         if (!empty($rowsBuffer)) {
             $this->flushBatch($rowsBuffer);
+            $count += count($rowsBuffer);
         }
 
-        echo "✅ Import terminé : $count lignes\n";
+        echo "✅ Import terminé : $count lignes insérées pour $annee\n";
     }
 
     private function flushBatch(array $rows): void
     {
-        $columns = [
-            'annee',
-            'type_impot',
-            'collectivite',
-            'code_departement',
-            'code_commune',
-            'libelle_commune',
-            'code_siren_epci',
-            'libelle_epci',
-            'code_region',
-            'libelle_region',
-            'base_nette',
-            'taux_net',
-            'produit_net',
-            'nb_articles',
-        ];
-
+        $columns = array_keys($rows[0]);
         $placeholders = [];
         $values = [];
 
@@ -261,39 +250,38 @@ class ExcelImporter
 
     private function normalizeNumber(mixed $value): ?string
     {
-        if ($value === null) return null;
-        if (is_string($value)) {
-            $value = trim(str_replace([self::NBSP, ' '], '', $value));
-            if ($value === '') return null;
-            $value = str_replace(',', '.', $value);
-        }
+        if ($value === null || $value === '') return null;
+        $value = trim(str_replace([self::NBSP, ' '], '', (string)$value));
+        $value = str_replace(',', '.', $value);
         return is_numeric($value) ? (string) $value : null;
     }
 
     private function normalizeText(mixed $value): ?string
     {
-        if ($value === null) {
-            return null;
-        }
+        if ($value === null) return null;
         $value = (string) $value;
-        $value = str_replace(self::NBSP, ' ', $value);
+        // Décodage XML
         $value = preg_replace_callback('/_x([0-9A-Fa-f]{4})_/', function ($m) {
             return mb_convert_encoding(pack('H*', $m[1]), 'UTF-8', 'UCS-2BE');
         }, $value);
-        $value = trim($value);
+        $value = trim(str_replace(self::NBSP, ' ', $value));
         return $value === '' ? null : $value;
     }
 
     private function normalizeHeader(string $value): string
     {
+        // Décodage XML dans les headers
+        $value = preg_replace_callback('/_x([0-9A-Fa-f]{4})_/', function ($m) {
+            return mb_convert_encoding(pack('H*', $m[1]), 'UTF-8', 'UCS-2BE');
+        }, $value);
+        
         $value = str_replace([self::NBSP, "\t", "\n", "\r"], ' ', $value);
         $value = preg_replace('/\s+/', ' ', trim($value));
-        return mb_strtoupper($value);
+        return mb_strtoupper($value, 'UTF-8');
     }
 
     private function getValueAtIndex(array $data, ?int $index): mixed
     {
-        if ($index === null) return null;
-        return $data[$index] ?? null;
+        return ($index !== null) ? ($data[$index] ?? null) : null;
     }
 }
