@@ -173,3 +173,26 @@ docker compose run --rm --entrypoint php php -d memory_limit=2G bin/console doct
 ```
 https://localhost/docs
 ```
+
+
+curl -k -i -X GET "https://localhost/vue_correlations?annee=MAUVAISE_VALEUR" -H "accept: application/ld+json"
+
+graphql
+{
+  vueCorrelations(annee: 2021, typeImpot: "TFPB", codeDepartement: "76") {
+    id
+    libelleCommune
+    tauxNet
+    produitNet
+  }
+}
+
+{
+  # Erreur 1 : On envoie une chaîne "TEST" au lieu d'un entier
+  # Erreur 2 : On demande un champ 'typeImpots' (avec un S) qui n'existe pas
+  vueSerieTemporelles(annee: "TEST") {
+    id
+    annee
+    typeImpots 
+  }
+}

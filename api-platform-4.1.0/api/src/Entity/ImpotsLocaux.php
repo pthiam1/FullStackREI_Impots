@@ -36,28 +36,27 @@ class ImpotsLocaux
     #[Groups(['vue:read'])]
     private int $annee;
 
-    #[ORM\Column(type: 'string', length: 10)]
+    #[ORM\Column(type: 'string', length: 50)] // Augmenté de 10 à 50 par sécurité
     #[Groups(['vue:read'])]
     private string $typeImpot;
-    // TFPB, TFPNB, TH, CFE
 
-    #[ORM\Column(type: 'string', length: 10, nullable: true)]
+    #[ORM\Column(type: 'string', length: 50, nullable: true)] // Augmenté (certains codes régions sont longs)
     #[Groups(['vue:read'])]
     private ?string $codeRegion = null;
 
-    #[ORM\Column(type: 'string', length: 100, nullable: true)]
+    #[ORM\Column(type: 'string', length: 255, nullable: true)] // Augmenté de 100 à 255
     #[Groups(['vue:read'])]
     private ?string $libelleRegion = null;
 
-    #[ORM\Column(type: 'string', length: 20, nullable: true)]
+    #[ORM\Column(type: 'string', length: 50, nullable: true)] // Augmenté de 20 à 50
     #[Groups(['vue:read'])]
     private ?string $codeCommune = null;
 
-    #[ORM\Column(type: 'string', length: 10, nullable: true)]
+    #[ORM\Column(type: 'string', length: 50, nullable: true)] // Augmenté de 10 à 50
     #[Groups(['vue:read'])]
     private ?string $codeDepartement = null;
 
-    #[ORM\Column(type: 'string', length: 20)]
+    #[ORM\Column(type: 'string', length: 100)] // Augmenté de 20 à 100
     #[Groups(['vue:read'])]
     private string $collectivite;
 
@@ -65,7 +64,7 @@ class ImpotsLocaux
     #[Groups(['vue:read'])]
     private ?float $baseNette = null;
 
-    #[ORM\Column(type: 'string', length: 100, nullable: true)]
+    #[ORM\Column(type: 'string', length: 255, nullable: true)] // Augmenté de 100 à 255
     #[Groups(['vue:read'])]
     private ?string $libelleCommune = null;
 

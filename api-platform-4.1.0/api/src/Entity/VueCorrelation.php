@@ -1,12 +1,12 @@
 <?php
+
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use Doctrine\ORM\Mapping as ORM;
-use ApiPlatform\Doctrine\Orm\Filter\RangeFilter;
+use ApiPlatform\Metadata\ApiFilter; // <--- Correction de l'import ici
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
-use ApiPlatform\Metadata\ApiFilter;
 use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(readOnly: true)]
@@ -16,8 +16,14 @@ use Symfony\Component\Serializer\Annotation\Groups;
     normalizationContext: ['groups' => ['vue:read']],
     paginationEnabled: false
 )]
-#[ApiFilter(RangeFilter::class, properties: ['tauxNet', 'produitNet'])]
-#[ApiFilter(SearchFilter::class, properties: ['typeImpot' => 'exact', 'codeDepartement' => 'exact', 'codeCommune' => 'exact', 'collectivite' => 'exact', 'annee' => 'exact'])]
+/**
+ * On limite le SearchFilter aux champs exacts pour nettoyer l'interface Swagger
+ */
+#[ApiFilter(SearchFilter::class, properties: [
+    'typeImpot' => 'exact', 
+    'codeDepartement' => 'exact', 
+    'annee' => 'exact'
+])]
 class VueCorrelation
 {
     #[ORM\Id]
@@ -26,11 +32,9 @@ class VueCorrelation
     private ?int $id = null;
 
     #[ORM\Column(type: "string", length: 10)]
-    #[Groups(['vue:read'])]
     private string $codeDepartement;
 
     #[ORM\Column(type: "string", length: 20)]
-    #[Groups(['vue:read'])]
     private string $codeCommune;
 
     #[ORM\Column(type: "string", length: 100)]
@@ -38,15 +42,12 @@ class VueCorrelation
     private string $libelleCommune;
 
     #[ORM\Column(type: "string", length: 10)]
-    #[Groups(['vue:read'])]
     private string $typeImpot;
 
     #[ORM\Column(type: "string", length: 20)]
-    #[Groups(['vue:read'])]
     private string $collectivite;
 
     #[ORM\Column(type: "integer")]
-    #[Groups(['vue:read'])]
     private int $annee;
 
     #[ORM\Column(type: "float", nullable: true)]
@@ -57,7 +58,9 @@ class VueCorrelation
     #[Groups(['vue:read'])]
     private ?int $produitNet = null;
 
-    // Cache update force
+    // =====================
+    // Getters
+    // =====================
     public function getId(): ?int { return $this->id; }
     #[Groups(['vue:read'])]
     public function getCodeDepartement(): string { return $this->codeDepartement; }
