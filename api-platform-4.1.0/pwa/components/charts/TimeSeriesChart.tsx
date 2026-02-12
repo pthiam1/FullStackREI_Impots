@@ -29,6 +29,10 @@ export default function TimeSeriesChart({ anneeDebut, anneeFin, impot }: TimeSer
           region: getRegionName(d.codeRegion),
           tauxMoyen: +d.tauxMoyen
         }));
+
+        // MODIFICATION : Tri des données par année pour assurer une courbe continue
+        parsed.sort((a, b) => a.annee - b.annee);
+
         setData(parsed);
       })
       .finally(() => setLoading(false));
