@@ -1,6 +1,6 @@
 import { useState } from "react";
 import ScatterPlot from "../components/charts/ScatterPlot";
-import {DEPARTEMENTS_CODES, DEPARTEMENTS_MAP, getDepartementName} from "../utils/departements";
+import { DEPARTEMENTS_CODES, DEPARTEMENTS_MAP, getDepartementName } from "../utils/departements";
 
 export default function CorrelationPage() {
   const [annee, setAnnee] = useState<number>(2017);
@@ -36,7 +36,7 @@ export default function CorrelationPage() {
             color: "rgba(255,255,255,0.9)",
             fontWeight: "300"
           }}>
-            Taux d'imposition vs Volume collecté
+            Taux d&apos;imposition vs Volume collecté
           </p>
         </div>
 
@@ -62,16 +62,17 @@ export default function CorrelationPage() {
               flexDirection: "column",
               gap: "8px"
             }}>
-              <label style={{
+              <label htmlFor="impot-select" style={{
                 fontSize: "13px",
                 fontWeight: "600",
                 color: "#4a5568",
                 textTransform: "uppercase",
                 letterSpacing: "0.5px"
               }}>
-                Type d'impôt
+                Type d&apos;impôt
               </label>
               <select
+                id="impot-select"
                 value={impot}
                 onChange={e => setImpot(e.target.value)}
                 style={{
@@ -95,7 +96,7 @@ export default function CorrelationPage() {
               >
                 <option value="TFPB">TFPB - Taxe Foncière Propriétés Bâties</option>
                 <option value="TFPNB">TFPNB - Taxe Foncière Propriétés Non Bâties</option>
-                <option value="TH">TH - Taxe d'Habitation</option>
+                <option value="TH">TH - Taxe d&apos;Habitation</option>
                 <option value="CFE">CFE - Cotisation Foncière des Entreprises</option>
               </select>
             </div>
@@ -113,7 +114,7 @@ export default function CorrelationPage() {
               flexDirection: "column",
               gap: "8px"
             }}>
-              <label style={{
+              <label htmlFor="annee-input" style={{
                 fontSize: "13px",
                 fontWeight: "600",
                 color: "#4a5568",
@@ -123,6 +124,7 @@ export default function CorrelationPage() {
                 Année
               </label>
               <input
+                id="annee-input"
                 type="number"
                 value={annee}
                 onChange={e => setAnnee(Number(e.target.value))}
@@ -155,7 +157,7 @@ export default function CorrelationPage() {
               flexDirection: "column",
               gap: "8px"
             }}>
-              <label style={{
+              <label htmlFor="departement-select" style={{
                 fontSize: "13px",
                 fontWeight: "600",
                 color: "#4a5568",
@@ -165,6 +167,7 @@ export default function CorrelationPage() {
                 Département
               </label>
               <select
+                id="departement-select"
                 value={departement}
                 onChange={e => setDepartement(e.target.value)}
                 style={{

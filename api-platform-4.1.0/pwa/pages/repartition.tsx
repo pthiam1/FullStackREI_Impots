@@ -34,7 +34,7 @@ export default function RepartitionPage() {
             color: "rgba(255,255,255,0.9)",
             fontWeight: "300"
           }}>
-            Distribution des taux d'imposition par région
+            Distribution des taux d&apos;imposition par région
           </p>
         </div>
 
@@ -59,16 +59,17 @@ export default function RepartitionPage() {
               flexDirection: "column",
               gap: "8px"
             }}>
-              <label style={{
+              <label htmlFor="impot-select" style={{
                 fontSize: "13px",
                 fontWeight: "600",
                 color: "#4a5568",
                 textTransform: "uppercase",
                 letterSpacing: "0.5px"
               }}>
-                Type d'impôt
+                Type d&apos;impôt
               </label>
               <select
+                id="impot-select"
                 value={impot}
                 onChange={e => setImpot(e.target.value)}
                 style={{
@@ -84,7 +85,7 @@ export default function RepartitionPage() {
               >
                 <option value="TFPB">TFPB - Taxe Foncière Propriétés Bâties</option>
                 <option value="TFPNB">TFPNB - Taxe Foncière Propriétés Non Bâties</option>
-                <option value="TH">TH - Taxe d'Habitation</option>
+                <option value="TH">TH - Taxe d&apos;Habitation</option>
                 <option value="CFE">CFE - Cotisation Foncière des Entreprises</option>
               </select>
             </div>
@@ -94,7 +95,7 @@ export default function RepartitionPage() {
               flexDirection: "column",
               gap: "8px"
             }}>
-              <label style={{
+              <label htmlFor="annee-input" style={{
                 fontSize: "13px",
                 fontWeight: "600",
                 color: "#4a5568",
@@ -104,6 +105,7 @@ export default function RepartitionPage() {
                 Année
               </label>
               <input
+                id="annee-input"
                 type="number"
                 value={annee}
                 onChange={e => setAnnee(Number(e.target.value))}

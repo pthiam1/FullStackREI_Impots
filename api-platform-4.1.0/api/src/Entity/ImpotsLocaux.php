@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
@@ -11,6 +13,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'impots_locaux')]
+#[ApiFilter(SearchFilter::class, properties: ['annee' => 'exact', 'typeImpot' => 'exact', 'codeRegion' => 'exact', 'codeDepartement' => 'exact'])]
 #[ApiResource(
     operations: [
         new Get(),
