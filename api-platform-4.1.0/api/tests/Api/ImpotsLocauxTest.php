@@ -9,7 +9,8 @@ class ImpotsLocauxTest extends ApiTestCase
     public function testGetSerieTemporelle(): void
     {
         // Test du premier graphique : Série Temporelle
-        $response = static::createClient()->request('GET', '/vue_serie_temporelles');
+        // OPTIMISATION MEMOIRE : On filtre pour réduire le payload
+        $response = static::createClient()->request('GET', '/vue_serie_temporelles?codeRegion=11&page=1');
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
@@ -18,13 +19,14 @@ class ImpotsLocauxTest extends ApiTestCase
         $this->assertArrayHasKey('@context', $data);
         $this->assertStringContainsString('/contexts/VueSerieTemporelle', $data['@context']);
         $this->assertEquals('/vue_serie_temporelles', $data['@id']);
-        $this->assertStringContainsString('Collection', $data['@type']); // "hydra:Collection" or "Collection"
+        $this->assertStringContainsString('Collection', $data['@type']); 
     }
 
     public function testGetRepartitionRegion(): void
     {
         // Test du deuxième graphique : Répartition par Région (Camembert)
-        $response = static::createClient()->request('GET', '/vue_repartition_regions');
+        // OPTIMISATION MEMOIRE : On filtre par année
+        $response = static::createClient()->request('GET', '/vue_repartition_regions?annee=2022&page=1');
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
@@ -49,7 +51,7 @@ class ImpotsLocauxTest extends ApiTestCase
         // Test du troisième graphique : Corrélation (Nuage de points)
         // CRITIQUE : On filtre par département pour éviter de charger 36 000 communes 
         // et faire exploser la mémoire (Erreur 134MB exhausted).
-        // On prend le "06" (Alpes-Maritimes) ou "13" ou "75". Prenons "13" (arbitraire).
+        // On prend le "13" (Bouches-du-Rhône).
         $response = static::createClient()->request('GET', '/vue_correlations?codeDepartement=13&page=1');
 
         $this->assertResponseIsSuccessful();
