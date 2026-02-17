@@ -112,7 +112,7 @@ export default function Sidebar() {
             marginTop: "8px",
             fontWeight: "500"
           }}>
-            Plateforme d'analyse fiscale
+            Plateforme d&apos;analyse fiscale
           </div>
         </div>
 

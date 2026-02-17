@@ -12,7 +12,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
 #[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: "vue_correlation")]
 #[ApiResource(
-    operations: [ new GetCollection() ],
+    operations: [ new GetCollection(uriTemplate: '/vue_correlations') ],
     normalizationContext: ['groups' => ['vue:read']],
     paginationEnabled: false
 )]
@@ -62,6 +62,7 @@ class VueCorrelation
     // Getters
     // =====================
     public function getId(): ?int { return $this->id; }
+    #[Groups(['vue:read'])]
     public function getCodeDepartement(): string { return $this->codeDepartement; }
     public function getCodeCommune(): string { return $this->codeCommune; }
     public function getLibelleCommune(): string { return $this->libelleCommune; }

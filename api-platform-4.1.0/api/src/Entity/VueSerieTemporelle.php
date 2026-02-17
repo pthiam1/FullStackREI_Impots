@@ -58,6 +58,7 @@ class VueSerieTemporelle
     public function getCodeRegion(): string { return $this->codeRegion; }
     public function getLibelleRegion(): string { return $this->libelleRegion; }
     public function getAnnee(): int { return $this->annee; }
+    #[Groups(['vue:read'])]
     public function getTypeImpot(): string { return $this->typeImpot; }
     public function getTauxMoyen(): float { return $this->tauxMoyen; }
 }

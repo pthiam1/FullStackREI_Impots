@@ -21,7 +21,7 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
   const [hoveredPoint, setHoveredPoint] = useState<CorrelationData | null>(null);
   const [mousePos, setMousePos] = useState<{ x: number; y: number } | null>(null);
 
-  const drawCanvas = (dataPoints: CorrelationData[]) => {
+  const drawCanvas = React.useCallback((dataPoints: CorrelationData[]) => {
     if (!canvasRef.current || dataPoints.length === 0) return;
 
     const canvas = canvasRef.current;
@@ -181,7 +181,7 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
       ctx.fill();
 
       // Dégradé radial PLUS SATURÉ
-      const gradient = ctx.createRadialGradient(x - radius/3, y - radius/3, 0, x, y, radius);
+      const gradient = ctx.createRadialGradient(x - radius / 3, y - radius / 3, 0, x, y, radius);
       gradient.addColorStop(0, "#8b5cf6");
       gradient.addColorStop(0.5, "#667eea");
       gradient.addColorStop(1, "#5a67d8");
@@ -210,11 +210,11 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
     });
-  };
+  }, [hoveredPoint]);
 
   useEffect(() => {
     setLoading(true);
-    
+
     fetchCorrelation(departement, annee, impot)
       .then((res: any[]) => {
         const parsed = res.map((d: any) => ({
@@ -222,10 +222,10 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
           produit: +d.produitNet,
           commune: d.libelleCommune || d.codeCommune || "Inconnu"
         })).filter((d: CorrelationData) => !isNaN(d.taux) && !isNaN(d.produit));
-        
+
         setData(parsed);
-        
-        setTimeout(() => drawCanvas(parsed), 0);
+
+        // setTimeout(() => drawCanvas(parsed), 0);
       })
       .catch(err => {
         console.error("Erreur lors du chargement:", err);
@@ -239,7 +239,7 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
     if (data.length > 0) {
       drawCanvas(data);
     }
-  }, [hoveredPoint]);
+  }, [data, drawCanvas]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!canvasRef.current || data.length === 0) return;

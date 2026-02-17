@@ -28,7 +28,7 @@ export default function SeriePage() {
             marginBottom: "10px",
             textShadow: "0 2px 10px rgba(0,0,0,0.2)"
           }}>
-            Analyse des Taux d'Imposition
+            Analyse des Taux d&apos;Imposition
           </h1>
           <p style={{
             fontSize: "18px",
@@ -61,16 +61,17 @@ export default function SeriePage() {
               flexDirection: "column",
               gap: "8px"
             }}>
-              <label style={{
+              <label htmlFor="impot-select" style={{
                 fontSize: "13px",
                 fontWeight: "600",
                 color: "#4a5568",
                 textTransform: "uppercase",
                 letterSpacing: "0.5px"
               }}>
-                Type d'impôt
+                Type d&apos;impôt
               </label>
               <select
+                id="impot-select"
                 value={impot}
                 onChange={e => setImpot(e.target.value)}
                 style={{
@@ -94,7 +95,7 @@ export default function SeriePage() {
               >
                 <option value="TFPB">TFPB - Taxe Foncière Propriétés Bâties</option>
                 <option value="TFPNB">TFPNB - Taxe Foncière Propriétés Non Bâties</option>
-                <option value="TH">TH - Taxe d'Habitation</option>
+                <option value="TH">TH - Taxe d&apos;Habitation</option>
                 <option value="CFE">CFE - Cotisation Foncière des Entreprises</option>
               </select>
             </div>
@@ -117,7 +118,7 @@ export default function SeriePage() {
                 flexDirection: "column",
                 gap: "8px"
               }}>
-                <label style={{
+                <label htmlFor="annee-debut" style={{
                   fontSize: "13px",
                   fontWeight: "600",
                   color: "#4a5568",
@@ -127,6 +128,7 @@ export default function SeriePage() {
                   Année de début
                 </label>
                 <input
+                  id="annee-debut"
                   type="number"
                   value={anneeDebut}
                   onChange={e => setAnneeDebut(Number(e.target.value))}
@@ -159,7 +161,7 @@ export default function SeriePage() {
                 flexDirection: "column",
                 gap: "8px"
               }}>
-                <label style={{
+                <label htmlFor="annee-fin" style={{
                   fontSize: "13px",
                   fontWeight: "600",
                   color: "#4a5568",
@@ -169,6 +171,7 @@ export default function SeriePage() {
                   Année de fin
                 </label>
                 <input
+                  id="annee-fin"
                   type="number"
                   value={anneeFin}
                   onChange={e => setAnneeFin(Number(e.target.value))}

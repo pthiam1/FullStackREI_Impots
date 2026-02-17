@@ -88,7 +88,7 @@ export default function Home() {
               letterSpacing: "1px",
               textTransform: "uppercase"
             }}>
-              Plateforme d'analyse fiscale
+              Plateforme d&apos;analyse fiscale
             </span>
           </div>
 
@@ -115,8 +115,8 @@ export default function Home() {
             const isHovered = hoveredCard === item.id;
 
             return (
-              <Link 
-                key={item.id} 
+              <Link
+                key={item.id}
                 href={item.href}
                 style={{ textDecoration: "none" }}
               >
@@ -129,8 +129,8 @@ export default function Home() {
                     cursor: "pointer",
                     transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
                     transform: isHovered ? "translateY(-12px) scale(1.02)" : "translateY(0) scale(1)",
-                    boxShadow: isHovered 
-                      ? "0 30px 60px rgba(0,0,0,0.3)" 
+                    boxShadow: isHovered
+                      ? "0 30px 60px rgba(0,0,0,0.3)"
                       : "0 10px 30px rgba(0,0,0,0.15)",
                     border: "1px solid rgba(255,255,255,0.5)",
                     position: "relative",
