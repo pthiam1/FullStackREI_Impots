@@ -255,7 +255,7 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
     const produits = data.map(d => d.produit).sort((a, b) => a - b);
     const p90 = d3.quantile(produits, 0.90) || d3.max(produits) || 1;
     const filteredData = data.filter(d => d.produit <= p90 * 1.2);
-
+    // chaque point est dessiné à partir de xScale(d.taux) et yScale(d.produit), on doit donc utiliser les mêmes échelles pour trouver le point le plus proche
     const xScale = d3.scaleLinear()
       .domain([0, d3.max(filteredData, d => d.taux) || 50])
       .range([margin.left, width - margin.right])
@@ -269,6 +269,7 @@ export default function ScatterPlot({ annee, departement, impot }: ScatterPlotPr
     let closestPoint: CorrelationData | null = null;
     let minDist = Infinity;
 
+    // Trouver le point le plus proche de la souris 
     filteredData.forEach(point => {
       const px = xScale(point.taux);
       const py = yScale(point.produit);

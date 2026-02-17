@@ -2,7 +2,7 @@ import { HydraAdmin } from "@api-platform/admin";
 
 const App = () => (
   <HydraAdmin
-    entrypoint={window.origin}
+    entrypoint="https://localhost"
     title="API Platform admin"
   ></HydraAdmin>
 );

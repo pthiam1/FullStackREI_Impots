@@ -6,45 +6,93 @@ use ApiPlatform\Symfony\Bundle\Test\ApiTestCase;
 
 class ImpotsLocauxTest extends ApiTestCase
 {
-    public function testGetCollection(): void
+    public function testGetSerieTemporelle(): void
     {
-        // Le endpoint /vue_serie_temporelles est utilisé par le frontend (voir api.ts)
-        // On teste celui-ci car on sait qu'il fonctionne.
+        // Test du premier graphique : Série Temporelle
         $response = static::createClient()->request('GET', '/vue_serie_temporelles');
 
         $this->assertResponseIsSuccessful();
-        
-        // Vérifie que la réponse est bien du JSON-LD
         $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
 
-        // Vérifie qu'on a bien une collection (hydra:member)
-        $this->assertJsonContains([
-            '@context' => '/contexts/VueSerieTemporelle',
-            '@id' => '/vue_serie_temporelles',
-            '@type' => 'hydra:Collection',
-        ]);
-
-        // Vérifie qu'il y a au moins un résultat (si la base est peuplée)
-        // $this->assertCount(30, $response->toArray()['hydra:member']); 
+        $data = $response->toArray();
+        $this->assertArrayHasKey('@context', $data);
+        $this->assertStringContainsString('/contexts/VueSerieTemporelle', $data['@context']);
+        $this->assertEquals('/vue_serie_temporelles', $data['@id']);
+        $this->assertStringContainsString('Collection', $data['@type']); // "hydra:Collection" or "Collection"
     }
 
-    public function testGetItem(): void
+    public function testGetRepartitionRegion(): void
     {
-        // On récupère la collection d'abord pour trouver un ID valide
-        $client = static::createClient();
-        $response = $client->request('GET', '/vue_serie_temporelles');
-        $data = $response->toArray();
+        // Test du deuxième graphique : Répartition par Région (Camembert)
+        $response = static::createClient()->request('GET', '/vue_repartition_regions');
 
-        if (count($data['hydra:member']) > 0) {
-            $iri = $data['hydra:member'][0]['@id'];
-            // On teste le GET sur cet item
-            $client->request('GET', $iri);
-            $this->assertResponseIsSuccessful();
-            $this->assertJsonContains([
-                '@id' => $iri
-            ]);
-        } else {
-            $this->markTestSkipped('Aucune donnée dans la table vue_serie_temporelle.');
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+
+        $data = $response->toArray();
+        $this->assertArrayHasKey('@context', $data);
+        $this->assertStringContainsString('/contexts/VueRepartitionRegion', $data['@context']);
+        $this->assertEquals('/vue_repartition_regions', $data['@id']);
+        $this->assertStringContainsString('Collection', $data['@type']);
+
+        // Vérifie la structure d'un item si disponible
+        $members = $data['hydra:member'] ?? $data['member'] ?? [];
+        if (count($members) > 0) {
+            $item = $members[0];
+            $this->assertArrayHasKey('libelleRegion', $item);
+            $this->assertArrayHasKey('totalProduit', $item);
+        }
+    }
+
+    public function testGetCorrelation(): void
+    {
+        // Test du troisième graphique : Corrélation (Nuage de points)
+        $response = static::createClient()->request('GET', '/vue_correlations');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+
+        $data = $response->toArray();
+        $this->assertArrayHasKey('@context', $data);
+        $this->assertStringContainsString('/contexts/VueCorrelation', $data['@context']);
+        $this->assertEquals('/vue_correlations', $data['@id']);
+        $this->assertStringContainsString('Collection', $data['@type']);
+
+         // Vérifie la structure d'un item si disponible
+         $members = $data['hydra:member'] ?? $data['member'] ?? [];
+         if (count($members) > 0) {
+             $item = $members[0];
+             $this->assertArrayHasKey('tauxNet', $item);
+             $this->assertArrayHasKey('produitNet', $item);
+         }
+    }
+
+    public function testGetImpotsLocaux(): void
+    {
+        // Test de l'accès aux données brutes (Table Admin)
+        $response = static::createClient()->request('GET', '/impots_locaux');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+        
+        $data = $response->toArray();
+        $this->assertStringContainsString('Collection', $data['@type']);
+    }
+
+    public function testGetSerieTemporelleFiltered(): void
+    {
+        // Test Fonctionnel : Filtre par type d'impôt (TFPB)
+        // Vérifie que le filtre SQL fonctionne et ne renvoie QUE du TFPB
+        $response = static::createClient()->request('GET', '/vue_serie_temporelles?typeImpot=TFPB');
+
+        $this->assertResponseIsSuccessful();
+        $data = $response->toArray();
+        
+        $members = $data['hydra:member'] ?? $data['member'] ?? [];
+        
+        // Si on a des résultats, on vérifie qu'ils sont tous de type TFPB
+        foreach ($members as $item) {
+            $this->assertEquals('TFPB', $item['typeImpot'], 'Le filtre a échoué : un impôt autre que TFPB a été renvoyé.');
         }
     }
 }

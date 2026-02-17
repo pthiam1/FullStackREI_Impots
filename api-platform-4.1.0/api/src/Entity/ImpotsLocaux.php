@@ -12,9 +12,10 @@ use Symfony\Component\Serializer\Annotation\Groups;
 #[ORM\Entity]
 #[ORM\Table(name: 'impots_locaux')]
 #[ApiResource(
+    shortName: 'ImpotsLocaux',
     operations: [
-        new Get(),
-        new GetCollection()
+        new Get(uriTemplate: '/impots_locaux/{id}'),
+        new GetCollection(uriTemplate: '/impots_locaux')
     ],
     normalizationContext: ['groups' => ['vue:read']],
     paginationEnabled: true,
